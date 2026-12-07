@@ -2,32 +2,43 @@
 package com.fiifiibooks.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fiifiibooks.data.Book
 import com.fiifiibooks.ui.theme.*
+
+private val WoodDark = Color(0xFF24170F)
+private val WoodMiddle = Color(0xFF60412B)
+private val WoodLight = Color(0xFF926541)
+
+private val BookColors = listOf(
+    Color(0xFF702F2B),
+    Color(0xFF244C3A),
+    Color(0xFF283D68),
+    Color(0xFF8A642D),
+    Color(0xFF563B69),
+    Color(0xFF315D60),
+    Color(0xFF813F35),
+    Color(0xFF39472A)
+)
 
 @Composable
 fun LibraryScreen(
@@ -39,8 +50,10 @@ fun LibraryScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(FiiBlack)
-            .padding(20.dp)
+            .padding(horizontal = 16.dp)
     ) {
+        Spacer(modifier = Modifier.height(18.dp))
+
         Text(
             text = "FiiFii",
             color = FiiGreen,
@@ -56,16 +69,16 @@ fun LibraryScreen(
             letterSpacing = 6.sp
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(6.dp))
 
         Text(
-            text = "TA BIBLIOTHÈQUE PERSONNELLE",
+            text = "MA BIBLIOTHÈQUE",
             color = FiiWhite,
             fontSize = 11.sp,
-            letterSpacing = 2.sp
+            letterSpacing = 3.sp
         )
 
-        Spacer(modifier = Modifier.height(28.dp))
+        Spacer(modifier = Modifier.height(18.dp))
 
         Button(
             onClick = onImportBook,
@@ -74,26 +87,26 @@ fun LibraryScreen(
                 containerColor = FiiGreen,
                 contentColor = FiiBlack
             ),
-            shape = RoundedCornerShape(14.dp)
+            shape = RoundedCornerShape(12.dp)
         ) {
             Text(
-                text = "+ IMPORTER UN LIVRE EPUB",
+                text = "+ AJOUTER UN LIVRE EPUB",
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(vertical = 5.dp)
             )
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(22.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "MES LIVRES",
+                text = "MES ÉTAGÈRES",
                 color = FiiWhite,
-                fontSize = 18.sp,
+                fontSize = 17.sp,
                 fontWeight = FontWeight.Bold
             )
 
@@ -104,74 +117,38 @@ fun LibraryScreen(
             )
         }
 
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(18.dp))
 
         if (books.isEmpty()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text(
-                    text = "Aucun livre pour le moment",
-                    color = FiiGreen,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
-                )
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                Text(
-                    text = "Importe tes propres EPUB pour remplir ta bibliothèque.",
-                    color = FiiGrey,
-                    fontSize = 13.sp
-                )
-            }
+            EmptyShelves()
         } else {
             LazyColumn(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(26.dp),
+                contentPadding = PaddingValues(bottom = 24.dp)
             ) {
-                items(
-                    items = books,
-                    key = { it.id }
-                ) { book ->
-                    Card(
-                        onClick = { onOpenBook(book) },
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(
-                            containerColor = FiiDark
-                        ),
-                        shape = RoundedCornerShape(12.dp)
+                items(books.chunked(5)) { shelfBooks ->
+                    Column(
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(178.dp),
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            verticalAlignment = Alignment.Bottom
                         ) {
-                            Text(
-                                text = book.title,
-                                color = FiiGreen,
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-
-                            Spacer(modifier = Modifier.height(5.dp))
-
-                            Text(
-                                text = book.author,
-                                color = FiiGrey,
-                                fontSize = 13.sp
-                            )
-
-                            Spacer(modifier = Modifier.height(8.dp))
-
-                            Text(
-                                text = if (book.isFavorite) "★ Favori" else "Livre EPUB",
-                                color = FiiCyan,
-                                fontSize = 11.sp
-                            )
+                            shelfBooks.forEachIndexed { index, book ->
+                                BookSpine(
+                                    book = book,
+                                    index = index + books.indexOf(book),
+                                    modifier = Modifier.weight(1f),
+                                    onClick = { onOpenBook(book) }
+                                )
+                            }
                         }
+
+                        ShelfBoard()
                     }
                 }
             }
@@ -181,9 +158,153 @@ fun LibraryScreen(
             text = "FiiFiiBooks • VERSION 1.0",
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 12.dp),
+                .padding(vertical = 12.dp),
             color = FiiGrey,
-            fontSize = 10.sp
+            fontSize = 10.sp,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+@Composable
+private fun BookSpine(
+    book: Book,
+    index: Int,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val bookColor = BookColors[index % BookColors.size]
+    val bookHeight = 126 + (index % 4) * 10
+
+    Box(
+        modifier = modifier
+            .height(bookHeight.dp)
+            .shadow(7.dp, RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp))
+            .background(
+                Brush.horizontalGradient(
+                    colors = listOf(
+                        bookColor.copy(alpha = 0.75f),
+                        bookColor,
+                        bookColor.copy(alpha = 0.85f)
+                    )
+                ),
+                RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp)
+            )
+            .border(
+                1.dp,
+                Color.White.copy(alpha = 0.18f),
+                RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp)
+            )
+            .clickable(onClick = onClick)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 3.dp, vertical = 7.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(3.dp)
+                    .background(WoodLight.copy(alpha = 0.8f))
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = book.title,
+                color = Color(0xFFFFE9BD),
+                fontSize = 9.sp,
+                lineHeight = 11.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                maxLines = 5,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+
+            if (book.isFavorite) {
+                Text(
+                    text = "★",
+                    color = FiiGreen,
+                    fontSize = 12.sp
+                )
+            }
+
+            Spacer(modifier = Modifier.height(5.dp))
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(3.dp)
+                    .background(WoodLight.copy(alpha = 0.8f))
+            )
+        }
+    }
+}
+
+@Composable
+private fun ShelfBoard() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(15.dp)
+            .shadow(8.dp, RoundedCornerShape(3.dp))
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        WoodLight,
+                        WoodMiddle,
+                        WoodDark
+                    )
+                ),
+                RoundedCornerShape(3.dp)
+            )
+            .border(
+                1.dp,
+                Color(0xFFB18A5A).copy(alpha = 0.4f),
+                RoundedCornerShape(3.dp)
+            )
+    )
+}
+
+@Composable
+private fun EmptyShelves() {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(bottom = 30.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        repeat(3) {
+            Column(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Spacer(modifier = Modifier.height(36.dp))
+                ShelfBoard()
+            }
+        }
+
+        Spacer(modifier = Modifier.height(35.dp))
+
+        Text(
+            text = "TES ÉTAGÈRES T'ATTENDENT",
+            color = FiiGreen,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 1.sp,
+            textAlign = TextAlign.Center
+        )
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        Text(
+            text = "Ajoute tes premiers livres pour remplir ta bibliothèque.",
+            color = FiiGrey,
+            fontSize = 12.sp,
+            textAlign = TextAlign.Center
         )
     }
 }
