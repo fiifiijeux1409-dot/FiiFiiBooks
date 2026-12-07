@@ -7,13 +7,16 @@ import androidx.compose.runtime.Composable
 
 private val FiiDarkColorScheme = darkColorScheme(
     primary = FiiGreen,
-    secondary = FiiCyan,
-    background = FiiBlack,
-    surface = FiiDark,
     onPrimary = FiiBlack,
+    secondary = FiiCyan,
     onSecondary = FiiBlack,
+    background = FiiBlack,
     onBackground = FiiWhite,
-    onSurface = FiiWhite
+    surface = FiiDark,
+    onSurface = FiiWhite,
+    surfaceVariant = FiiDark,
+    onSurfaceVariant = FiiGrey,
+    outline = FiiGreenDark
 )
 
 @Composable
