@@ -3,8 +3,7 @@ package com.fiifiibooks.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +27,8 @@ fun ReaderScreen(
     onPreviousChapter: () -> Unit,
     onNextChapter: () -> Unit
 ) {
+    val pages = paginateText(chapter.content)
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -68,32 +69,23 @@ fun ReaderScreen(
             }
         }
 
-        Column(
+        Text(
+            text = chapter.title,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 22.dp, vertical = 14.dp),
+            color = Color(0xFFD8BC8D),
+            fontSize = 19.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        PageTurn(
+            pages = pages,
             modifier = Modifier
                 .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 26.dp, vertical = 30.dp)
-        ) {
-            Text(
-                text = chapter.title,
-                color = Color(0xFFD8BC8D),
-                fontSize = 23.sp,
-                fontWeight = FontWeight.Bold,
-                lineHeight = 31.sp
-            )
-
-            Spacer(modifier = Modifier.height(26.dp))
-
-            Text(
-                text = chapter.content,
-                color = Color(0xFFE9E0D0),
-                fontSize = 17.sp,
-                lineHeight = 29.sp,
-                textAlign = TextAlign.Start
-            )
-
-            Spacer(modifier = Modifier.height(35.dp))
-        }
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+        )
 
         Column(
             modifier = Modifier
@@ -126,14 +118,11 @@ fun ReaderScreen(
                         .padding(8.dp)
                         .then(
                             if (chapterIndex > 0) {
-                                Modifier.background(
-                                    Color.Transparent
-                                )
+                                Modifier
                             } else {
                                 Modifier
                             }
                         )
-                        .clickableIf(chapterIndex > 0, onPreviousChapter)
                 )
 
                 Text(
@@ -144,28 +133,82 @@ fun ReaderScreen(
                         FiiGrey
                     },
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier
-                        .padding(8.dp)
-                        .clickableIf(
-                            chapterIndex < totalChapters - 1,
-                            onNextChapter
-                        )
+                    fontWeight = FontWeight.Bold
                 )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                IconButton(
+                    onClick = onPreviousChapter,
+                    enabled = chapterIndex > 0
+                ) {
+                    Text(
+                        text = "‹",
+                        color = if (chapterIndex > 0) FiiGreen else FiiGrey,
+                        fontSize = 26.sp
+                    )
+                }
+
+                IconButton(
+                    onClick = onNextChapter,
+                    enabled = chapterIndex < totalChapters - 1
+                ) {
+                    Text(
+                        text = "›",
+                        color = if (chapterIndex < totalChapters - 1) {
+                            FiiGreen
+                        } else {
+                            FiiGrey
+                        },
+                        fontSize = 26.sp
+                    )
+                }
             }
         }
     }
 }
 
-private fun Modifier.clickableIf(
-    enabled: Boolean,
-    onClick: () -> Unit
-): Modifier {
-    return if (enabled) {
-        this.then(
-            Modifier.clickableWithoutRipple(onClick)
-        )
-    } else {
-        this
+private fun paginateText(
+    content: String,
+    maxCharacters: Int = 850
+): List<String> {
+    val paragraphs = content
+        .split(Regex("\\n+"))
+        .map { it.trim() }
+        .filter { it.isNotBlank() }
+
+    if (paragraphs.isEmpty()) {
+        return listOf(" ")
     }
+
+    val pages = mutableListOf<String>()
+    var currentPage = StringBuilder()
+
+    paragraphs.forEach { paragraph ->
+        val words = paragraph.split(Regex("\\s+"))
+
+        words.forEach { word ->
+            val addition = if (currentPage.isEmpty()) word else " $word"
+
+            if (currentPage.length + addition.length > maxCharacters &&
+                currentPage.isNotEmpty()
+            ) {
+                pages.add(currentPage.toString())
+                currentPage = StringBuilder(word)
+            } else {
+                currentPage.append(addition)
+            }
+        }
+
+        currentPage.append("\n\n")
+    }
+
+    if (currentPage.isNotEmpty()) {
+        pages.add(currentPage.toString().trim())
+    }
+
+    return pages.ifEmpty { listOf(" ") }
 }
